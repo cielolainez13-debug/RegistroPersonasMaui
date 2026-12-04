@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:RegistroPersonasMaui.Models"
+             xmlns:vm="clr-namespace:RegistroPersonasMaui.ViewModels"
+             x:Class="RegistroPersonasMaui.Views.PersonasPage"
+             x:DataType="vm:PersonaViewModel"
+             Title="Registro de Personas">
+
+    <ScrollView Padding="16">
+        <VerticalStackLayout Spacing="14">
+
+            <Border StrokeShape="RoundRectangle 12" Padding="14">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Nuevo Registro" FontSize="18" FontAttributes="Bold" />
+
+                    <Entry Placeholder="Nombre completo"
+                           Text="{Binding NombreCompleto}" />
+
+                    <Entry Placeholder="Correo electrónico (opcional)"
+                           Keyboard="Default"
+                           Text="{Binding Correo}" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0"
+                                Text="Tomar Foto"
+                                Command="{Binding TomarFotoCommand}" />
+                        <Button Grid.Column="1"
+                                Text="Galería"
+                                Command="{Binding ElegirFotoCommand}" />
+                    </Grid>
+
+                    <Border StrokeShape="RoundRectangle 10"
+                            HeightRequest="180"
+                            IsVisible="{Binding TieneFotoPreview}">
+                        <Image Source="{Binding FotoPreview}"
+                               Aspect="AspectFill" />
+                    </Border>
+
+                    <Button Text="Obtener Ubicación Actual"
+                            Command="{Binding ObtenerUbicacionCommand}" />
+
+                    <Label Text="{Binding EstadoUbicacion}"
+                           FontSize="13" />
+
+                    <Label Text="{Binding MensajeValidacion}"
+                           TextColor="#C62828"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           IsVisible="{Binding TieneErrorValidacion}" />
+
+                    <Button Text="Guardar en SQLite"
+                            Command="{Binding GuardarPersonaCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Personas Registradas" FontSize="18" FontAttributes="Bold" />
+
+            <CollectionView ItemsSource="{Binding Personas}">
+                <CollectionView.EmptyView>
+                    <Label Text="Aún no hay personas registradas." Padding="12" />
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Persona">
+                        <Border StrokeShape="RoundRectangle 12" Padding="12" Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="76,*,Auto" ColumnSpacing="12">
+                                <Image Grid.Column="0"
+                                       Source="{Binding FotoImageSource}"
+                                       WidthRequest="76"
+                                       HeightRequest="76"
+                                       Aspect="AspectFill" />
+
+                                <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                    <Label Text="{Binding NombreCompleto}" FontAttributes="Bold" FontSize="15" />
+                                    <Label Text="{Binding Correo}" FontSize="13" />
+                                    <Label Text="{Binding UbicacionTexto}" FontSize="12" />
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
+                                    <Button Text="Mapa"
+                                            IsVisible="{Binding TieneUbicacion}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonaViewModel}}, Path=AbrirMapaPersonaCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Text="Borrar"
+                                            BackgroundColor="#D32F2F"
+                                            TextColor="White"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonaViewModel}}, Path=EliminarPersonaCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
